@@ -1,0 +1,42 @@
+digraph architecture {
+  rankdir=LR;
+  bgcolor="#0f1417";
+  fontname="Helvetica";
+  node [fontname="Helvetica", fontsize=12, fontcolor="#c7d0d4"];
+  edge [fontname="Helvetica", fontsize=10, color="#7d8a91", fontcolor="#7d8a91"];
+
+  subgraph cluster_clients {
+    label="Clients"; fontcolor="#c7d0d4"; color="#232b31";
+    dashboard [label="Dashboard (React)\nOperators", shape=box, style="rounded,filled", fillcolor="#161d22", color="#232b31", fontcolor="#f2a950"];
+    apiclient [label="Producer services\n(create jobs via API/API key)", shape=box, style="rounded,filled", fillcolor="#161d22", color="#232b31"];
+  }
+
+  subgraph cluster_api {
+    label="API tier"; fontcolor="#c7d0d4"; color="#232b31";
+    api [label="REST API\n(Express, stateless,\nhorizontally scalable)", shape=box, style="rounded,filled", fillcolor="#161d22", color="#f2a950", fontcolor="#f2a950"];
+  }
+
+  subgraph cluster_control {
+    label="Control plane"; fontcolor="#c7d0d4"; color="#232b31";
+    scheduler [label="Scheduler process\n(cron firing, promotion,\nstale-worker reaper)", shape=box, style="rounded,filled", fillcolor="#161d22", color="#232b31"];
+  }
+
+  subgraph cluster_workers {
+    label="Execution tier (scale out horizontally)"; fontcolor="#c7d0d4"; color="#232b31";
+    w1 [label="Worker 1\npoll → claim → execute", shape=box, style="rounded,filled", fillcolor="#161d22", color="#5fb896", fontcolor="#5fb896"];
+    w2 [label="Worker 2", shape=box, style="rounded,filled", fillcolor="#161d22", color="#5fb896", fontcolor="#5fb896"];
+    w3 [label="Worker N", shape=box, style="rounded,filled", fillcolor="#161d22", color="#5fb896", fontcolor="#5fb896"];
+  }
+
+  db [label="PostgreSQL\n(single source of truth:\nqueues, jobs, executions,\nworkers, DLQ)", shape=cylinder, style=filled, fillcolor="#161d22", color="#f2a950", fontcolor="#f2a950", fontsize=13];
+
+  dashboard -> api [label="HTTPS + JWT"];
+  apiclient -> api [label="HTTPS + API key"];
+  api -> db [label="reads/writes"];
+  scheduler -> db [label="promote SCHEDULED→QUEUED,\nfire RECURRING, reap stale"];
+  w1 -> db [label="SELECT...FOR UPDATE\nSKIP LOCKED"];
+  w2 -> db;
+  w3 -> db;
+  db -> w1 [label="claimed job", style=dashed];
+  w1 -> db [label="heartbeat / result", style=dashed];
+}

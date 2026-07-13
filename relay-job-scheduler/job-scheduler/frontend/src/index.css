@@ -1,0 +1,50 @@
+@import "tailwindcss";
+
+/*
+  Design direction: "signal room" -- the visual world of a network
+  operations center watching queues of work move through a system.
+  Not a generic dark-mode SaaS dashboard: the signature element is the
+  amber CRT-style status pulse (--pulse-amber) used for anything "live",
+  echoing old terminal/oscilloscope displays rather than a flat green dot.
+  Deep ink/graphite background (not pure black) keeps long monitoring
+  sessions easy on the eyes; monospace is used for anything that is
+  literally data (ids, counts, timestamps) so it visually reads as a feed.
+*/
+@theme {
+  --color-ink: #0f1417;
+  --color-ink-raised: #161d22;
+  --color-ink-line: #232b31;
+  --color-graphite: #7d8a91;
+  --color-fog: #c7d0d4;
+  --color-signal: #f2a950;
+  --color-signal-dim: #8a5f2c;
+  --color-ok: #5fb896;
+  --color-warn: #e0a53c;
+  --color-danger: #d9654f;
+  --font-display: "Space Grotesk", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, "SF Mono", monospace;
+}
+
+html, body, #root { height: 100%; }
+body {
+  background: var(--color-ink);
+  color: var(--color-fog);
+  font-family: var(--font-display);
+}
+.font-data { font-family: var(--font-mono); }
+
+::selection { background: var(--color-signal); color: var(--color-ink); }
+
+/* Signature element: the live pulse used next to anything actively running */
+@keyframes pulse-ring {
+  0%   { box-shadow: 0 0 0 0 rgba(242, 169, 80, 0.55); }
+  70%  { box-shadow: 0 0 0 8px rgba(242, 169, 80, 0); }
+  100% { box-shadow: 0 0 0 0 rgba(242, 169, 80, 0); }
+}
+.pulse-live {
+  animation: pulse-ring 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+}
+
+::-webkit-scrollbar { width: 10px; height: 10px; }
+::-webkit-scrollbar-track { background: var(--color-ink); }
+::-webkit-scrollbar-thumb { background: var(--color-ink-line); border-radius: 6px; }

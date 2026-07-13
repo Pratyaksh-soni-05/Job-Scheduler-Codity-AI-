@@ -1,0 +1,128 @@
+digraph er {
+  rankdir=LR;
+  bgcolor="#0f1417";
+  node [shape=plaintext, fontname="Helvetica"];
+  edge [color="#7d8a91", fontname="Helvetica", fontsize=10, fontcolor="#7d8a91"];
+
+  organizations [label=<
+    <table border="0" cellborder="1" cellspacing="0" cellpadding="6" bgcolor="#161d22" color="#232b31">
+      <tr><td bgcolor="#232b31"><font color="#f2a950"><b>organizations</b></font></td></tr>
+      <tr><td align="left"><font color="#c7d0d4">id (PK)</font></td></tr>
+      <tr><td align="left"><font color="#c7d0d4">name, slug</font></td></tr>
+    </table>>];
+
+  users [label=<
+    <table border="0" cellborder="1" cellspacing="0" cellpadding="6" bgcolor="#161d22" color="#232b31">
+      <tr><td bgcolor="#232b31"><font color="#f2a950"><b>users</b></font></td></tr>
+      <tr><td align="left"><font color="#c7d0d4">id (PK)</font></td></tr>
+      <tr><td align="left"><font color="#c7d0d4">organization_id (FK)</font></td></tr>
+      <tr><td align="left"><font color="#c7d0d4">email, role</font></td></tr>
+    </table>>];
+
+  projects [label=<
+    <table border="0" cellborder="1" cellspacing="0" cellpadding="6" bgcolor="#161d22" color="#232b31">
+      <tr><td bgcolor="#232b31"><font color="#f2a950"><b>projects</b></font></td></tr>
+      <tr><td align="left"><font color="#c7d0d4">id (PK)</font></td></tr>
+      <tr><td align="left"><font color="#c7d0d4">organization_id (FK)</font></td></tr>
+      <tr><td align="left"><font color="#c7d0d4">api_key_hash</font></td></tr>
+    </table>>];
+
+  queues [label=<
+    <table border="0" cellborder="1" cellspacing="0" cellpadding="6" bgcolor="#161d22" color="#f2a950">
+      <tr><td bgcolor="#232b31"><font color="#f2a950"><b>queues</b></font></td></tr>
+      <tr><td align="left"><font color="#c7d0d4">id (PK)</font></td></tr>
+      <tr><td align="left"><font color="#c7d0d4">project_id (FK)</font></td></tr>
+      <tr><td align="left"><font color="#c7d0d4">max_concurrency</font></td></tr>
+      <tr><td align="left"><font color="#c7d0d4">retry_strategy, max_retries</font></td></tr>
+    </table>>];
+
+  queue_stats [label=<
+    <table border="0" cellborder="1" cellspacing="0" cellpadding="6" bgcolor="#161d22" color="#232b31">
+      <tr><td bgcolor="#232b31"><font color="#f2a950"><b>queue_stats</b></font></td></tr>
+      <tr><td align="left"><font color="#c7d0d4">queue_id (PK, FK)</font></td></tr>
+      <tr><td align="left"><font color="#c7d0d4">pending/queued/running/</font></td></tr>
+      <tr><td align="left"><font color="#c7d0d4">completed/failed/dead_count</font></td></tr>
+    </table>>];
+
+  scheduled_jobs [label=<
+    <table border="0" cellborder="1" cellspacing="0" cellpadding="6" bgcolor="#161d22" color="#232b31">
+      <tr><td bgcolor="#232b31"><font color="#f2a950"><b>scheduled_jobs</b></font></td></tr>
+      <tr><td align="left"><font color="#c7d0d4">id (PK)</font></td></tr>
+      <tr><td align="left"><font color="#c7d0d4">queue_id (FK)</font></td></tr>
+      <tr><td align="left"><font color="#c7d0d4">cron_expression, next_run_at</font></td></tr>
+    </table>>];
+
+  jobs [label=<
+    <table border="0" cellborder="1" cellspacing="0" cellpadding="6" bgcolor="#161d22" color="#f2a950">
+      <tr><td bgcolor="#232b31"><font color="#f2a950"><b>jobs</b></font></td></tr>
+      <tr><td align="left"><font color="#c7d0d4">id (PK)</font></td></tr>
+      <tr><td align="left"><font color="#c7d0d4">queue_id, batch_id (FK)</font></td></tr>
+      <tr><td align="left"><font color="#c7d0d4">scheduled_job_id (FK)</font></td></tr>
+      <tr><td align="left"><font color="#c7d0d4">status, priority, run_at</font></td></tr>
+      <tr><td align="left"><font color="#c7d0d4">claimed_by (FK→workers)</font></td></tr>
+      <tr><td align="left"><font color="#c7d0d4">lock_token, attempt_count</font></td></tr>
+    </table>>];
+
+  job_batches [label=<
+    <table border="0" cellborder="1" cellspacing="0" cellpadding="6" bgcolor="#161d22" color="#232b31">
+      <tr><td bgcolor="#232b31"><font color="#f2a950"><b>job_batches</b></font></td></tr>
+      <tr><td align="left"><font color="#c7d0d4">id (PK)</font></td></tr>
+      <tr><td align="left"><font color="#c7d0d4">project_id (FK)</font></td></tr>
+      <tr><td align="left"><font color="#c7d0d4">total/completed/failed_jobs</font></td></tr>
+    </table>>];
+
+  job_executions [label=<
+    <table border="0" cellborder="1" cellspacing="0" cellpadding="6" bgcolor="#161d22" color="#232b31">
+      <tr><td bgcolor="#232b31"><font color="#f2a950"><b>job_executions</b></font></td></tr>
+      <tr><td align="left"><font color="#c7d0d4">id (PK)</font></td></tr>
+      <tr><td align="left"><font color="#c7d0d4">job_id, worker_id (FK)</font></td></tr>
+      <tr><td align="left"><font color="#c7d0d4">attempt_number, result</font></td></tr>
+    </table>>];
+
+  job_logs [label=<
+    <table border="0" cellborder="1" cellspacing="0" cellpadding="6" bgcolor="#161d22" color="#232b31">
+      <tr><td bgcolor="#232b31"><font color="#f2a950"><b>job_logs</b></font></td></tr>
+      <tr><td align="left"><font color="#c7d0d4">id (PK)</font></td></tr>
+      <tr><td align="left"><font color="#c7d0d4">job_id, execution_id (FK)</font></td></tr>
+    </table>>];
+
+  dead_letter_jobs [label=<
+    <table border="0" cellborder="1" cellspacing="0" cellpadding="6" bgcolor="#161d22" color="#d9654f">
+      <tr><td bgcolor="#232b31"><font color="#d9654f"><b>dead_letter_jobs</b></font></td></tr>
+      <tr><td align="left"><font color="#c7d0d4">id (PK)</font></td></tr>
+      <tr><td align="left"><font color="#c7d0d4">job_id, queue_id (FK)</font></td></tr>
+      <tr><td align="left"><font color="#c7d0d4">final_error, attempt_count</font></td></tr>
+    </table>>];
+
+  workers [label=<
+    <table border="0" cellborder="1" cellspacing="0" cellpadding="6" bgcolor="#161d22" color="#5fb896">
+      <tr><td bgcolor="#232b31"><font color="#5fb896"><b>workers</b></font></td></tr>
+      <tr><td align="left"><font color="#c7d0d4">id (PK)</font></td></tr>
+      <tr><td align="left"><font color="#c7d0d4">project_id (FK)</font></td></tr>
+      <tr><td align="left"><font color="#c7d0d4">status, last_heartbeat_at</font></td></tr>
+    </table>>];
+
+  worker_heartbeats [label=<
+    <table border="0" cellborder="1" cellspacing="0" cellpadding="6" bgcolor="#161d22" color="#232b31">
+      <tr><td bgcolor="#232b31"><font color="#f2a950"><b>worker_heartbeats</b></font></td></tr>
+      <tr><td align="left"><font color="#c7d0d4">id (PK)</font></td></tr>
+      <tr><td align="left"><font color="#c7d0d4">worker_id (FK)</font></td></tr>
+    </table>>];
+
+  organizations -> users;
+  organizations -> projects;
+  projects -> queues;
+  projects -> job_batches;
+  projects -> workers;
+  queues -> queue_stats [dir=both, arrowhead=none, style=dashed];
+  queues -> scheduled_jobs;
+  queues -> jobs;
+  job_batches -> jobs;
+  scheduled_jobs -> jobs [label="spawns"];
+  jobs -> job_executions;
+  jobs -> job_logs;
+  jobs -> dead_letter_jobs [color="#d9654f", fontcolor="#d9654f", label="on exhausted retries"];
+  workers -> job_executions;
+  workers -> worker_heartbeats;
+  workers -> jobs [label="claimed_by", style=dashed];
+}
